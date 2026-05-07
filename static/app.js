@@ -71,6 +71,14 @@ function renderDashboard() {
     app.innerHTML = `
         <div class="glass-container">
             <h1>Welcome, ${currentUser}</h1>
+            <div style="margin-bottom: 1rem;">
+                <label for="numSets" style="display:block; margin-bottom: 0.5rem; text-align: center;">Match Format (Sets):</label>
+                <select id="numSets" style="width: 100%; padding: 0.75rem 1rem; margin-bottom: 1rem; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--card-border); border-radius: 12px; color: white; font-size: 1rem; outline: none; transition: border-color 0.3s; appearance: none;">
+                    <option value="1" style="color: black;">Best of 1</option>
+                    <option value="3" style="color: black;" selected>Best of 3</option>
+                    <option value="5" style="color: black;">Best of 5</option>
+                </select>
+            </div>
             <button id="createMatchBtn">Create New Match</button>
             <h2 style="margin: 2rem 0 1rem;">Or Join Existing</h2>
             <input type="text" id="matchCode" placeholder="Enter Match Code" style="text-align: center; font-size: 1.5rem; letter-spacing: 2px;" />
@@ -79,7 +87,12 @@ function renderDashboard() {
     `;
 
     document.getElementById('createMatchBtn').addEventListener('click', async () => {
-        const res = await fetch('/api/matches', {method: 'POST'});
+        const numSets = parseInt(document.getElementById('numSets').value, 10);
+        const res = await fetch('/api/matches', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ num_sets: numSets })
+        });
         const data = await res.json();
         joinMatch(data.match_id);
     });
@@ -114,7 +127,7 @@ function renderScoreboard(state) {
     app.innerHTML = `
         <div class="glass-container">
             <div class="match-header">
-                <div>Match Code: <strong>${state.match_id}</strong></div>
+                <div>Match Code: <strong>${state.match_id}</strong><br><small>Best of ${state.num_sets}</small></div>
                 ${state.winner ? `<div style="color:var(--accent)">Winner: Team ${state.winner}</div>` : ''}
             </div>
             

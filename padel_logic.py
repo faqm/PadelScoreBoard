@@ -1,6 +1,8 @@
 class PadelMatch:
-    def __init__(self, match_id: str):
+    def __init__(self, match_id: str, num_sets: int = 3):
         self.match_id = match_id
+        self.num_sets = num_sets
+        self.sets_to_win = (num_sets // 2) + 1
         # Points: 0, 15, 30, 40, AD
         self.points = {1: '0', 2: '0'} 
         self.games = {1: 0, 2: 0}
@@ -15,6 +17,7 @@ class PadelMatch:
     def get_state(self):
         return {
             "match_id": self.match_id,
+            "num_sets": self.num_sets,
             "points": self.points,
             "games": self.games,
             "sets": self.sets,
@@ -78,6 +81,6 @@ class PadelMatch:
         self.sets[team] += 1
         self.games = {1: 0, 2: 0}
         
-        # Best of 3 sets
-        if self.sets[team] == 2:
+        # Check if won match
+        if self.sets[team] >= self.sets_to_win:
             self.winner = team

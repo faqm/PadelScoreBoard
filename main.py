@@ -57,10 +57,13 @@ def login(user: UserCreate):
         return {"success": True, "username": user.username}
     raise HTTPException(status_code=401, detail="Invalid credentials")
 
+class MatchCreate(BaseModel):
+    num_sets: int = 3
+
 @app.post("/api/matches")
-def create_match():
+def create_match(match_data: MatchCreate = MatchCreate()):
     match_id = str(uuid.uuid4())[:8] # Simple 8 char code
-    manager.matches[match_id] = PadelMatch(match_id)
+    manager.matches[match_id] = PadelMatch(match_id, num_sets=match_data.num_sets)
     return {"match_id": match_id}
 
 @app.websocket("/ws/{match_id}")
